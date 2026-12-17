@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Applications · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/RecruiterScreen">Dashboard</a>
+        <a href="/PostJob">Post Job</a>
+        <a href="/JobApplications">Applications</a>
+        <a href="/VerifiedCandidates">Verified</a>
+        <a href="/Logout" class="btn-outline"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <h1 class="page-title">Applications for Posted Jobs</h1>
+        {% if msg %}<p class="msg-success">{{ msg }}</p>{% endif %}
+        {% if analytics %}
+        <div class="card-grid" style="grid-template-columns:repeat(3,1fr); margin-bottom:1.25rem;">
+          <div class="dash-card">
+            <h3><i class="fa-solid fa-file-signature"></i> Total applications</h3>
+            <p>{{ total_applications }}</p>
+          </div>
+          <div class="dash-card">
+            <h3><i class="fa-solid fa-briefcase"></i> Jobs posted</h3>
+            <p>{{ analytics.my_jobs_posted }}</p>
+          </div>
+          <div class="dash-card">
+            <h3><i class="fa-solid fa-list-check"></i> Jobs with applications</h3>
+            <p>{{ analytics.jobs_with_applications }}</p>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if jobs %}
+          {% for job in jobs %}
+          <div class="job-app-card">
+            <div class="job-app-card-header">
+              <h3 class="job-app-card-title"><i class="fa-solid fa-briefcase"></i> {{ job.role }}</h3>
+              <span class="job-app-card-location"><i class="fa-solid fa-location-dot"></i> {{ job.location or '—' }}</span>
+            </div>
+            <div class="job-app-card-meta">
+              <span class="job-app-meta-item"><i class="fa-solid fa-code"></i> <strong>Skills:</strong> {{ job.skills or 'N/A' }}</span>
+              <span class="job-app-meta-item"><i class="fa-solid fa-clock"></i> <strong>Experience:</strong> {{ job.experience or 'N/A' }}</span>
+              <span class="job-app-meta-item job-app-meta-count"><i class="fa-solid fa-user-check"></i> <strong>Matched:</strong> {{ job.applications_count }}</span>
+            </div>
+            {% if job.applications %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Candidate</th>
+                    <th>Email</th>
+                    <th>Occupation</th>
+                    <th>Experience</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in job.applications %}
+                  <tr>
+                    <td>{{ c.first_name }} {{ c.last_name }} ({{ c.username }})</td>
+                    <td>{{ c.email }}</td>
+                    <td>{{ c.occupation }}</td>
+                    <td>{{ c.inrange }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <p class="empty-msg">No matched applications for this posting yet.</p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="empty-msg">No jobs posted yet. <a href="/PostJob">Post a job</a> to see applications.</p>
+        {% endif %}
+
+        {% if applications_received %}
+        <section class="insights-section" style="margin-top:2rem;">
+          <h3><i class="fa-solid fa-inbox"></i> Applications received (candidates who applied with resume)</h3>
+          <p class="job-card-meta">Accept or reject after reviewing. Resume is stored on blockchain for each candidate.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Candidate</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Resume</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for a in applications_received %}
+                <tr>
+                  <td>{{ a.candidate }}</td>
+                  <td><span class="application-status {{ a.status }}">{{ a.status }}</span></td>
+                  <td>{{ (a.timestamp or '')[:10] or '—' }}</td>
+                  <td><a href="/RecruiterViewResume/{{ a.candidate }}" class="btn-apply primary" style="padding:0.35rem 0.75rem; font-size:0.85rem; text-decoration:none;"><i class="fa-solid fa-file-lines"></i> View</a></td>
+                  <td>
+                    {% if a.status == 'applied' %}
+                    <form action="/RecruiterApplicationUpdate" method="post" style="display:inline;">
+                      <input type="hidden" name="candidate" value="{{ a.candidate }}">
+                      <input type="hidden" name="job_key" value="{{ a.job_key }}">
+                      <input type="hidden" name="status" value="accepted">
+                      <button type="submit" class="btn-apply primary" style="padding:0.35rem 0.75rem; font-size:0.85rem;">Accept</button>
+                    </form>
+                    <form action="/RecruiterApplicationUpdate" method="post" style="display:inline;">
+                      <input type="hidden" name="candidate" value="{{ a.candidate }}">
+                      <input type="hidden" name="job_key" value="{{ a.job_key }}">
+                      <input type="hidden" name="status" value="rejected">
+                      <button type="submit" class="btn-apply" style="background:#fee2e2; color:#b91c1c; padding:0.35rem 0.75rem; font-size:0.85rem; border:none; border-radius:8px; cursor:pointer;">Reject</button>
+                    </form>
+                    {% else %}
+                    —
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        {% endif %}
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+      <div>
+        
+      </div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

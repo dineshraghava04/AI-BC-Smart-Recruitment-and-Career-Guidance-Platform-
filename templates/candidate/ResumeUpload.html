@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Resume · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/UserScreen">Dashboard</a>
+        <a href="/JobRecommendations">Job Recommendations</a>
+        <a href="/CareerInsights">Career Insights</a>
+        <a href="/HiringPrediction">Hiring Prediction</a>
+        <a href="/InterviewPrep">Interview Prep</a>
+        <a href="/Logout" class="btn-outline"><i class="fa-regular fa-user"></i> Logout</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <h1 class="page-title">Upload Resume</h1>
+        {% if msg %}<p class="msg-success">{{ msg }}</p>{% endif %}
+        {% if file_hash %}<p>File hash: <code>{{ file_hash }}</code></p>{% endif %}
+        <div class="form-panel">
+          <form action="/ResumeUpload" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+              <label for="resume_file">Resume (PDF / DOC / DOCX)</label>
+              <input type="file" id="resume_file" name="resume_file" accept=".pdf,.doc,.docx" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary"><i class="fa-solid fa-upload"></i> Upload &amp; Extract</button>
+            </div>
+          </form>
+        </div>
+
+        {% if extracted %}
+        <section class="candidate-recent resume-result-section">
+          <h3><i class="fa-solid fa-file-lines"></i> Extracted details (saved on blockchain)</h3>
+          <ul class="extracted-details">
+            {% if extracted.name %}
+            <li class="detail-row">
+              <span class="detail-label">Name</span>
+              <span class="detail-value">{{ extracted.name }}</span>
+            </li>
+            {% endif %}
+            {% if extracted.email %}
+            <li class="detail-row">
+              <span class="detail-label">Email</span>
+              <span class="detail-value">{{ extracted.email }}</span>
+            </li>
+            {% endif %}
+            {% if extracted.phone %}
+            <li class="detail-row">
+              <span class="detail-label">Phone</span>
+              <span class="detail-value">{{ extracted.phone }}</span>
+            </li>
+            {% endif %}
+            {% if extracted.skills %}
+            <li class="detail-row">
+              <span class="detail-label">Skills</span>
+              <span class="detail-value">{{ extracted.skills | join(', ') }}</span>
+            </li>
+            {% endif %}
+            {% if extracted.education %}
+            <li class="detail-row">
+              <span class="detail-label">Education</span>
+              <span class="detail-value">{{ extracted.education | join('; ') }}</span>
+            </li>
+            {% endif %}
+            {% if extracted.certifications %}
+            <li class="detail-row">
+              <span class="detail-label">Certifications</span>
+              <span class="detail-value">{{ extracted.certifications | join('; ') }}</span>
+            </li>
+            {% endif %}
+          </ul>
+        </section>
+        {% endif %}
+
+        {% if matched_jobs %}
+        <section class="candidate-recent resume-result-section">
+          <h3><i class="fa-solid fa-briefcase"></i> Best match – recruiter jobs</h3>
+          <div class="job-cards-grid">
+            {% for m in matched_jobs %}
+            <div class="job-card">
+              <div class="job-card-header">
+                <h3 class="job-card-title">{{ m.job.role }}</h3>
+                {% set pct = (m.score * 100) | int %}
+                <span class="match-badge {% if pct >= 70 %}high{% elif pct >= 40 %}mid{% else %}low{% endif %}">{{ pct }}% match</span>
+              </div>
+              <p class="job-card-meta"><i class="fa-solid fa-building"></i> {{ m.job.recruiter }}</p>
+              <p class="job-card-meta"><i class="fa-solid fa-code"></i> {{ m.job.skills or '—' }}</p>
+              <p class="job-card-meta"><i class="fa-solid fa-location-dot"></i> {{ m.job.location or '—' }}</p>
+            </div>
+            {% endfor %}
+          </div>
+          <p class="section-cta"><a href="/JobRecommendations">View all job recommendations →</a></p>
+        </section>
+        {% endif %}
+
+        {% if external_resources %}
+        <section class="candidate-recent resume-result-section">
+          <h3><i class="fa-solid fa-external-link"></i> External job search &amp; learning</h3>
+          <div class="external-jobs-grid">
+            {% for r in external_resources %}
+            <div class="external-job-card">
+              <a href="{{ r.url }}" target="_blank" rel="noopener">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>{{ r.name }}{% if r.type %} <small>({{ r.type }})</small>{% endif %}</span>
+              </a>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+
+        <p style="margin-top:1.5rem;"><a href="/UserScreen" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Dashboard</a></p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

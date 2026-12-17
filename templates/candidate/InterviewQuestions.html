@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Questions · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/UserScreen">Dashboard</a>
+        <a href="/JobRecommendations">Job Recommendations</a>
+        <a href="/CareerInsights">Career Insights</a>
+        <a href="/HiringPrediction">Hiring Prediction</a>
+        <a href="/InterviewPrep" class="active">Interview Prep</a>
+        <a href="/Logout" class="btn-outline"><i class="fa-regular fa-user"></i> Logout</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <h1 class="page-title">Skill-based MCQ Tests</h1>
+        <p class="job-card-meta">Choose a skill to take a short test. Your score will be evaluated and you'll get tailored feedback.</p>
+
+        {% if result %}
+        <div class="mcq-result-panel mcq-result-{{ feedback_tone }}">
+          <h2><i class="fa-solid fa-chart-pie"></i> Test result</h2>
+          <p class="mcq-score">{{ score_msg }}</p>
+          <h3 class="mcq-feedback-title">{{ feedback_title }}</h3>
+          <p class="mcq-feedback-message">{{ feedback_message }}</p>
+          <p><a href="/InterviewQuestions?skill={{ skill_id }}" class="btn-primary"><i class="fa-solid fa-redo"></i> Retake test</a> <a href="/InterviewQuestions" class="btn-outline">Choose another skill</a></p>
+        </div>
+        {% if wrong_answers %}
+        <section class="insights-section mcq-review-section">
+          <h3><i class="fa-solid fa-circle-xmark"></i> Review wrong answers — correct answers below</h3>
+          <p class="job-card-meta" style="margin-bottom:1rem;">Use this to learn the right answers for next time.</p>
+          {% for w in wrong_answers %}
+          <div class="mcq-review-block">
+            <p class="mcq-question-text"><strong>Q.</strong> {{ w.question }}</p>
+            <p class="mcq-review-your"><i class="fa-solid fa-user"></i> Your answer: <strong class="wrong">{{ w.user_text }}</strong></p>
+            <p class="mcq-review-correct"><i class="fa-solid fa-check-circle"></i> Correct answer: <strong class="correct">{{ w.correct_text }}</strong></p>
+          </div>
+          {% endfor %}
+        </section>
+        {% endif %}
+        {% endif %}
+
+        {% if not skill_id %}
+        <section class="insights-section">
+          <h3><i class="fa-solid fa-list-check"></i> Choose a test</h3>
+          <p class="job-card-meta" style="margin-bottom:1rem;">Each test has multiple-choice questions. Submit to see your score and feedback.</p>
+          <div class="skill-cards-grid">
+            {% for s in skills_list %}
+            <a href="/InterviewQuestions?skill={{ s.id }}" class="skill-card skill-card-link">
+              <div class="skill-card-header">
+                <span class="skill-card-icon"><i class="fa-solid fa-circle-question"></i></span>
+                <h4 class="skill-card-title">{{ s.name }}</h4>
+              </div>
+              <p class="skill-card-meta">{{ s.count }} questions</p>
+            </a>
+            {% endfor %}
+          </div>
+          {% if not skills_list %}
+          <p class="suggestions-empty">No tests available at the moment.</p>
+          {% endif %}
+        </section>
+        {% elif questions and not result %}
+        <section class="insights-section">
+          <h3><i class="fa-solid fa-pen-to-square"></i> {{ skill_name }} — MCQ Test</h3>
+          <p class="job-card-meta" style="margin-bottom:1.25rem;">Select one answer per question, then submit.</p>
+          <form action="/InterviewQuestionsSubmit" method="post">
+            <input type="hidden" name="skill_id" value="{{ skill_id }}">
+            {% for q in questions %}
+            {% set q_index = loop.index0 %}
+            <div class="mcq-question-block">
+              <p class="mcq-question-text"><strong>Q{{ loop.index }}.</strong> {{ q.q }}</p>
+              <ul class="mcq-options">
+                {% for opt in q.options %}
+                <li>
+                  <label class="mcq-option-label">
+                    <input type="radio" name="q{{ q_index }}" value="{{ loop.index0 }}" required>
+                    <span>{{ opt }}</span>
+                  </label>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% endfor %}
+            <div class="form-actions" style="margin-top:1.5rem;">
+              <button type="submit" class="btn-primary"><i class="fa-solid fa-paper-plane"></i> Submit test</button>
+            </div>
+          </form>
+        </section>
+        {% else %}
+        <p class="suggestions-empty">No questions found for this skill. <a href="/InterviewQuestions">Back to test list</a>.</p>
+        {% endif %}
+
+        {% if skill_id and not result and questions %}
+        <p style="margin-top:1rem;"><a href="/InterviewQuestions" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to all tests</a></p>
+        {% elif result %}
+        <p style="margin-top:1rem;"><a href="/InterviewPrep" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Interview prep</a></p>
+        {% elif not skill_id %}
+        <p style="margin-top:1.5rem;"><a href="/InterviewPrep" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Interview prep</a></p>
+        {% endif %}
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

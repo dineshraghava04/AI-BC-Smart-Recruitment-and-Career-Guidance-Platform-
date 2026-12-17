@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pending Users · neXus Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/AdminDashboard" class="active">Dashboard</a>
+        <a href="/CheckUser">Approve Requests</a>
+        <a href="/Users">Manage Users</a>
+        <a href="/Analytics">Analytics </a>
+        <a href="/Logout" class="btn-outline active"><i class="fa-regular fa-user"></i>Log Out</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <div class="page-header">
+          <h1 class="page-title">Pending User Verification</h1>
+          <div class="page-actions">
+            <a href="/AdminDashboard" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+            <a href="/admin/approve_all" class="btn-warning"><i class="fa-solid fa-check-double"></i> Approve All</a>
+          </div>
+        </div>
+        
+        {% if msg %}<p class="msg-success">{{ msg }}</p>{% endif %}
+        
+        <div class="users-table-container">
+          <div class="table-filters">
+            <div class="filter-group">
+              <input type="text" placeholder="Search users..." class="search-input">
+              <select class="filter-select">
+                <option value="">All Roles</option>
+                <option value="candidate">Candidates</option>
+                <option value="recruiter">Recruiters</option>
+              </select>
+              <button class="btn-primary"><i class="fa-solid fa-search"></i> Search</button>
+            </div>
+          </div>
+          
+          <div class="users-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Registration Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if pending_users %}
+                  {% for user in pending_users %}
+                  <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.first_name }} {{ user.last_name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td><span class="role-badge {{ user.role }}">{{ user.role.title() }}</span></td>
+                    <td>{{ user.created_at }}</td>
+                    <td><span class="status-badge pending">Pending</span></td>
+                    <td>
+                      <div class="action-buttons">
+                        <a href="/admin/view_user/{{ user.id }}" class="btn-sm btn-primary">View</a>
+                        <a href="/admin/approve_user/{{ user.id }}" class="btn-sm btn-success">Approve</a>
+                        <a href="/admin/reject_user/{{ user.id }}" class="btn-sm btn-danger">Reject</a>
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="7" class="no-data">
+                      <i class="fa-solid fa-user-check"></i>
+                      <p>No pending users to review</p>
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+          
+          {% if pending_users %}
+          <div class="table-pagination">
+            <div class="pagination-info">
+              <span>Showing 1 to {{ pending_users|length }} of {{ pending_users|length }} entries</span>
+            </div>
+            <div class="pagination-controls">
+              <button class="btn-outline" disabled><i class="fa-solid fa-chevron-left"></i></button>
+              <button class="btn-primary">1</button>
+              <button class="btn-outline" disabled><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+      <div>
+        
+      </div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

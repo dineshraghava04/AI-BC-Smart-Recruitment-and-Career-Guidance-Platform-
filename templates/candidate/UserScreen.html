@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candidate Dashboard · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/UserScreen" class="active">Dashboard</a>
+        <a href="/JobRecommendations">Job Recommendations</a>
+        <a href="/CareerInsights">Career Insights</a>
+        <a href="/HiringPrediction">Hiring Prediction</a>
+        <a href="/InterviewPrep">Interview Prep</a>
+        <a href="/Logout" class="btn-outline"><i class="fa-regular fa-user"></i> Logout</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <div class="candidate-dash-header">
+          <h1 class="page-title">Candidate Dashboard</h1>
+          {% if username %}<p>Hello, <strong>{{ username }}</strong></p>{% endif %}
+        </div>
+        {% if msg %}<p class="msg-success">{{ msg }}</p>{% endif %}
+
+        <!-- Analytics -->
+        <h2 class="section-title">Your overview</h2>
+        <div class="candidate-stats">
+          <div class="candidate-stat-card">
+            <h3><i class="fa-solid fa-certificate"></i> {{ stats.certs_count if stats else 0 }}</h3>
+            <p>Certificates on blockchain</p>
+          </div>
+          <div class="candidate-stat-card">
+            <h3><i class="fa-solid fa-comments"></i> {{ stats.interviews_count if stats else 0 }}</h3>
+            <p>Mock interviews done</p>
+          </div>
+          <div class="candidate-stat-card">
+            <h3><i class="fa-solid fa-briefcase"></i> {{ stats.jobs_available if stats else 0 }}</h3>
+            <p>Jobs available</p>
+          </div>
+        </div>
+
+        <div class="candidate-recent">
+          <h3><i class="fa-solid fa-certificate"></i> Recent certificates</h3>
+          {% if stats and stats.recent_certs %}
+          <ul>
+            {% for c in stats.recent_certs %}
+            <li>{{ c.name }} — {{ c.date }}</li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="empty-msg">No certificates uploaded yet. <a href="/CertificateUpload">Upload one</a>.</p>
+          {% endif %}
+        </div>
+        <div class="candidate-recent">
+          <h3><i class="fa-solid fa-comments"></i> Recent mock interviews</h3>
+          {% if stats and stats.recent_interviews %}
+          <div class="interview-list">
+            {% for i in stats.recent_interviews %}
+            <div class="interview-item">
+              <span class="interview-skill"><i class="fa-solid fa-tag"></i> {{ i.skill }}</span>
+              <span class="interview-score"><i class="fa-solid fa-chart-pie"></i> {{ i.score }}%</span>
+              <span class="interview-date"><i class="fa-solid fa-calendar"></i> {{ i.date }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <p class="section-cta" style="margin-bottom:0;"><a href="/InterviewQuestions">Take another test →</a></p>
+          {% else %}
+          <p class="empty-msg">No mock interviews yet. <a href="/InterviewPrep">Start prep</a>.</p>
+          {% endif %}
+        </div>
+
+        <!-- Quick actions -->
+        <h2 class="section-title">Quick actions</h2>
+        <div class="candidate-card-grid">
+          <div class="candidate-dash-card">
+            <h3><i class="fa-solid fa-file-lines"></i> Resume</h3>
+            <p>Upload and parse your resume (PDF/DOC).</p>
+            <a href="/ResumeUpload">Upload resume →</a>
+          </div>
+          <div class="candidate-dash-card">
+            <h3><i class="fa-solid fa-certificate"></i> Certificates</h3>
+            <p>Upload certificates; hash stored on blockchain.</p>
+            <a href="/CertificateUpload">Upload certificate →</a>
+          </div>
+          <div class="candidate-dash-card">
+            <h3><i class="fa-solid fa-briefcase"></i> Job recommendations</h3>
+            <p>View matched jobs based on your profile.</p>
+            <a href="/JobRecommendations">View jobs →</a>
+          </div>
+          <div class="candidate-dash-card">
+            <h3><i class="fa-solid fa-graduation-cap"></i> Career Insights</h3>
+            <p>Trending courses and external resources by skill.</p>
+            <a href="/CareerInsights">View insights →</a>
+          </div>
+          <div class="candidate-dash-card">
+            <h3><i class="fa-solid fa-chart-line"></i> Hiring prediction</h3>
+            <p>See your hiring probability and suggestions.</p>
+            <a href="/HiringPrediction">View prediction →</a>
+          </div>
+          <div class="candidate-dash-card">
+            <h3><i class="fa-solid fa-comments"></i> Interview prep</h3>
+            <p>Practice with AI interview questions and submit feedback.</p>
+            <a href="/InterviewPrep">Start prep →</a>
+          </div>
+        </div>
+        <p class="candidate-logout-wrap"><a href="/Logout" class="btn-outline"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

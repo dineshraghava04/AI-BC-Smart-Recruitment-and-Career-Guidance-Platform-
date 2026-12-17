@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform Analytics · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/AdminDashboard">Dashboard</a>
+        <a href="/CheckUser">Approve Requests</a>
+        <a href="/Users">Manage Users</a>
+        <a href="/Analytics" class="active">Analytics</a>
+        <a href="/Logout" class="btn-outline"><i class="fa-regular fa-user"></i> Log Out</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <div class="analytics-header">
+          <h1 class="page-title"><i class="fa-solid fa-chart-line"></i> Platform Analytics</h1>
+          <a href="/AdminDashboard" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+        </div>
+
+        <!-- KPI cards -->
+        <div class="analytics-kpis">
+          <div class="analytics-kpi">
+            <h3>{{ stats.total_users if stats else 0 }}</h3>
+            <p>Total Candidates</p>
+          </div>
+          <div class="analytics-kpi">
+            <h3>{{ stats.verified_users if stats else 0 }}</h3>
+            <p>Verified</p>
+          </div>
+          <div class="analytics-kpi">
+            <h3>{{ stats.pending_kyc if stats else 0 }}</h3>
+            <p>Pending KYC</p>
+          </div>
+          <div class="analytics-kpi">
+            <h3>{{ declined_count|default(0) }}</h3>
+            <p>Declined</p>
+          </div>
+          <div class="analytics-kpi">
+            <h3>{{ stats.total_jobs if stats else 0 }}</h3>
+            <p>Posted Jobs</p>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="analytics-charts">
+          <div class="chart-card">
+            <h3>Verification status</h3>
+            <div class="chart-wrap">
+              <canvas id="verificationChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Jobs by role</h3>
+            <div class="chart-wrap">
+              <canvas id="jobsChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Candidates by occupation</h3>
+            <div class="chart-wrap">
+              <canvas id="occupationChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="analytics-summary">
+          <h3><i class="fa-solid fa-list-check"></i> Summary</h3>
+          <ul>
+            <li><strong>Users:</strong> {{ stats.total_users if stats else 0 }} total candidates; {{ stats.verified_users if stats else 0 }} verified, {{ stats.pending_kyc if stats else 0 }} pending verification, {{ declined_count|default(0) }} declined.</li>
+            <li><strong>Jobs:</strong> {{ stats.total_jobs if stats else 0 }} jobs posted on the platform.</li>
+            <li><strong>Blockchain:</strong> {{ certificates_count|default(0) }} certificate hashes and {{ interviews_count|default(0) }} mock interview records stored on-chain.</li>
+            <li>Analytics are derived from blockchain (KYC) and account contract data.</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+      <div>
+        
+      </div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+  <script>
+    (function() {
+      var verificationData = {
+        labels: {{ verification_labels|tojson }},
+        datasets: [{
+          data: {{ verification_values|tojson }},
+          backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+          borderWidth: 0
+        }]
+      };
+      var verificationCtx = document.getElementById('verificationChart');
+      if (verificationCtx) {
+        new Chart(verificationCtx, {
+          type: 'doughnut',
+          data: verificationData,
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+          }
+        });
+      }
+
+      var jobRoles = {{ job_roles|tojson }};
+      var jobCounts = {{ job_counts|tojson }};
+      if (jobRoles.length === 0) { jobRoles = ['No jobs']; jobCounts = [0]; }
+      var jobsCtx = document.getElementById('jobsChart');
+      if (jobsCtx) {
+        new Chart(jobsCtx, {
+          type: 'bar',
+          data: {
+            labels: jobRoles,
+            datasets: [{
+              label: 'Jobs',
+              data: jobCounts,
+              backgroundColor: 'rgba(27, 90, 176, 0.6)',
+              borderColor: '#1b5ab0',
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+          }
+        });
+      }
+
+      var occLabels = {{ occupation_labels|tojson }};
+      var occValues = {{ occupation_values|tojson }};
+      if (occLabels.length === 0) { occLabels = ['No data']; occValues = [0]; }
+      var occCtx = document.getElementById('occupationChart');
+      if (occCtx) {
+        new Chart(occCtx, {
+          type: 'bar',
+          data: {
+            labels: occLabels,
+            datasets: [{
+              label: 'Candidates',
+              data: occValues,
+              backgroundColor: 'rgba(16, 185, 129, 0.5)',
+              borderColor: '#10b981',
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

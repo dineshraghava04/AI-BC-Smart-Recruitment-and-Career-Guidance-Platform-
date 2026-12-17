@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .login-tabs {
+      display: flex;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .tab-link {
+      padding: 0.75rem 1.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: #64748b;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s ease;
+      font-size: 1.1rem;
+    }
+    .tab-link.active {
+      color: #1b5ab0;
+      border-bottom-color: #1b5ab0;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+  </style>
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/Login">Login</a>
+        <a href="/Signup">Signup</a>
+        <a href="/AdminLogin" class="btn-outline"><i class="fa-regular fa-user"></i>Admin Access</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="signup-container">
+        <div class="signup-left">
+          <!-- Candidate Welcome Content -->
+          <div id="candidate-welcome" class="signup-content tab-content active">
+            <h2>Welcome Back, Innovator!</h2>
+            <p>Login to continue your journey with AI-powered career matching and blockchain-verified credentials.</p>
+            <div class="feature-list">
+              <div class="feature-item"><i class="fa-solid fa-robot"></i><div><h4>AI Career Matching</h4><p>Smart algorithms match you with perfect opportunities.</p></div></div>
+              <div class="feature-item"><i class="fa-solid fa-certificate"></i><div><h4>Blockchain Verified</h4><p>Your credentials secured on a distributed ledger.</p></div></div>
+              <div class="feature-item"><i class="fa-solid fa-chart-line"></i><div><h4>Career Insights</h4><p>Data-driven guidance for professional growth.</p></div></div>
+            </div>
+          </div>
+          <!-- Recruiter Welcome Content -->
+          <div id="recruiter-welcome" class="signup-content tab-content">
+            <h2>Unlock a World of Talent</h2>
+            <p>Login to access a pool of blockchain-verified candidates and streamline your hiring process with AI.</p>
+            <div class="feature-list">
+              <div class="feature-item"><i class="fa-solid fa-users"></i><div><h4>Verified Candidates</h4><p>Access candidates with credentials you can trust.</p></div></div>
+              <div class="feature-item"><i class="fa-solid fa-search"></i><div><h4>AI-Powered Search</h4><p>Find the perfect match for your roles, instantly.</p></div></div>
+              <div class="feature-item"><i class="fa-solid fa-file-contract"></i><div><h4>Streamlined Hiring</h4><p>Manage your entire recruitment pipeline in one place.</p></div></div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="signup-right">
+          <div class="form-panel">
+            <div class="login-tabs">
+              <div class="tab-link active" onclick="showTab('candidate')">
+                <i class="fa-solid fa-user"></i> Candidate
+              </div>
+              <div class="tab-link" onclick="showTab('recruiter')">
+                <i class="fa-solid fa-briefcase"></i> Recruiter
+              </div>
+            </div>
+
+            <!-- Candidate Login Form -->
+            <div id="candidate-login" class="tab-content active">
+              <h1 class="page-title">Candidate Login</h1>
+              {% if msg %}<p class="msg-error">{{ msg }}</p>{% endif %}
+              <form action="/LoginAction" method="post" class="login-form">
+                <div class="form-group">
+                  <label for="t1_candidate">Username</label>
+                  <input type="text" id="t1_candidate" name="t1" required placeholder="Enter your username">
+                </div>
+                <div class="form-group">
+                  <label for="t2_candidate">Password</label>
+                  <input type="password" id="t2_candidate" name="t2" required placeholder="Enter your password">
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn-primary"><i class="fa-solid fa-right-to-bracket"></i> Login as Candidate</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Recruiter Login Form -->
+            <div id="recruiter-login" class="tab-content">
+              <h1 class="page-title">Recruiter Login</h1>
+              {% if data %}<p class="msg-error">{{ data }}</p>{% endif %}
+              <form action="/RecruiterLoginAction" method="post" class="login-form">
+                <div class="form-group">
+                  <label for="t1_recruiter">Username</label>
+                  <input type="text" id="t1_recruiter" name="t1" required placeholder="Enter your username">
+                </div>
+                <div class="form-group">
+                  <label for="t2_recruiter">Password</label>
+                  <input type="password" id="t2_recruiter" name="t2" required placeholder="Enter your password">
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn-primary"><i class="fa-solid fa-right-to-bracket"></i> Login as Recruiter</button>
+                </div>
+              </form>
+            </div>
+            
+            <p class="login-link">Don't have an account? <a href="/Signup">Sign up here</a></p>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+      <div>
+        <a href="/">Home</a>
+        <a href="/Login">Login</a>
+        <a href="/Signup">Signup</a>
+      </div>
+    </footer>
+  </div>
+  <script>
+    function showTab(tabName) {
+      // Hide all tab content
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      // Deactivate all tab links
+      document.querySelectorAll('.tab-link').forEach(el => el.classList.remove('active'));
+      
+      // Show the selected tab content and welcome message
+      document.getElementById(tabName + '-login').classList.add('active');
+      document.getElementById(tabName + '-welcome').classList.add('active');
+      // Activate the selected tab link
+      document.querySelector(`.tab-link[onclick="showTab('${tabName}')"]`).classList.add('active');
+    }
+    
+    // Show the candidate tab by default
+    document.addEventListener('DOMContentLoaded', () => showTab('candidate'));
+  </script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signup · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/Login">Login</a>
+        <a href="/Signup">Signup</a>
+        <a href="/AdminLogin" class="btn-outline"><i class="fa-regular fa-user"></i>Admin Access</a>
+      </div>
+    </nav>
+    <main class="main-content">
+  <div class="signup-container">
+    <div class="signup-left">
+      <div class="signup-content">
+        <h2>Join the Future of Recruitment</h2>
+        <p>Experience AI-powered career matching and blockchain-verified credentials</p>
+        
+        <div class="feature-list">
+          <div class="feature-item">
+            <i class="fa-solid fa-robot"></i>
+            <div>
+              <h4>AI Career Matching</h4>
+              <p>Smart algorithms match you with perfect opportunities</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <i class="fa-solid fa-certificate"></i>
+            <div>
+              <h4>Blockchain Verified</h4>
+              <p>Your credentials secured on distributed ledger</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <i class="fa-solid fa-chart-line"></i>
+            <div>
+              <h4>Career Insights</h4>
+              <p>Data-driven guidance for professional growth</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-number">10K+</span>
+            <span class="stat-label">Active Users</span>
+          </div>
+          <div class="stat">
+            <span class="stat-number">500+</span>
+            <span class="stat-label">Companies</span>
+          </div>
+          <div class="stat">
+            <span class="stat-number">95%</span>
+            <span class="stat-label">Success Rate</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="signup-right">
+      <div class="form-panel">
+        <h1 class="page-title">Create Account</h1>
+        <p class="form-subtitle">Choose your role to get started</p>
+        
+        {% if msg %}<p class="msg-success">{{ msg }}</p>{% endif %}
+        
+        <form action="/SignupAction" method="post" class="signup-form">
+          <div class="role-selection">
+            <label class="role-label">I want to join as:</label>
+            <div class="role-options">
+              <label class="role-option">
+                <input type="radio" name="role" value="candidate" checked onchange="toggleRoleFields('candidate')">
+                <div class="role-card">
+                  <i class="fa-solid fa-user"></i>
+                  <h4>Candidate</h4>
+                  <p>Find my dream job</p>
+                </div>
+              </label>
+              <label class="role-option">
+                <input type="radio" name="role" value="recruiter" onchange="toggleRoleFields('recruiter')">
+                <div class="role-card">
+                  <i class="fa-solid fa-briefcase"></i>
+                  <h4>Recruiter</h4>
+                  <p>Hire top talent</p>
+                </div>
+              </label>
+            </div>
+          </div>
+          
+          <!-- Common Fields for Both Roles -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="t1">Username *</label>
+              <input type="text" id="t1" name="t1" required placeholder="Choose a username">
+            </div>
+            <div class="form-group">
+              <label for="t2">Password *</label>
+              <input type="password" id="t2" name="t2" required placeholder="Create password">
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="t3">First Name *</label>
+              <input type="text" id="t3" name="t3" required placeholder="First name">
+            </div>
+            <div class="form-group">
+              <label for="t4">Last Name *</label>
+              <input type="text" id="t4" name="t4" required placeholder="Last name">
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="t12">Email *</label>
+              <input type="email" id="t12" name="t12" required placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+              <label for="t10">Phone *</label>
+              <input type="tel" id="t10" name="t10" required placeholder="+1234567890">
+            </div>
+          </div>
+          
+          <!-- Candidate Specific Fields -->
+          <div id="candidate-fields" class="role-fields">
+            <div class="form-group">
+              <label for="t5">Professional Title</label>
+              <input type="text" id="t5" name="t5" placeholder="e.g. Software Engineer, Data Scientist">
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label for="t6">Expected Salary Range</label>
+                <select id="t6" name="t6">
+                  <option value="">Select range</option>
+                  <option value="0-30k">$0 - 30k</option>
+                  <option value="30k-50k">$30k - 50k</option>
+                  <option value="50k-75k">$50k - 75k</option>
+                  <option value="75k-100k">$75k - 100k</option>
+                  <option value="100k+">$100k+</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="t14">Experience Level</label>
+                <select id="t14" name="t14">
+                  <option value="">Select level</option>
+                  <option value="entry">Entry Level (0-2 years)</option>
+                  <option value="junior">Junior (2-5 years)</option>
+                  <option value="mid">Mid Level (5-10 years)</option>
+                  <option value="senior">Senior (10+ years)</option>
+                  <option value="lead">Lead/Manager</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Recruiter Specific Fields -->
+          <div id="recruiter-fields" class="role-fields" style="display: none;">
+            <div class="form-group">
+              <label for="t15">Company Name *</label>
+              <input type="text" id="t15" name="t15" placeholder="Your company name">
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label for="t17">Company Size</label>
+                <select id="t17" name="t17">
+                  <option value="">Select size</option>
+                  <option value="1-10">1-10 employees</option>
+                  <option value="11-50">11-50 employees</option>
+                  <option value="51-200">51-200 employees</option>
+                  <option value="201-500">201-500 employees</option>
+                  <option value="500+">500+ employees</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="t18">Industry</label>
+                <select id="t18" name="t18">
+                  <option value="">Select industry</option>
+                  <option value="technology">Technology</option>
+                  <option value="healthcare">Healthcare</option>
+                  <option value="finance">Finance</option>
+                  <option value="education">Education</option>
+                  <option value="retail">Retail</option>
+                  <option value="manufacturing">Manufacturing</option>
+                  <option value="consulting">Consulting</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-actions">
+            <button type="submit" class="btn-primary"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+          </div>
+        </form>
+        
+        <script>
+          function toggleRoleFields(role) {
+            const candidateFields = document.getElementById('candidate-fields');
+            const recruiterFields = document.getElementById('recruiter-fields');
+            
+            if (role === 'candidate') {
+              candidateFields.style.display = 'block';
+              recruiterFields.style.display = 'none';
+              // Make candidate fields required
+              candidateFields.querySelectorAll('input, select').forEach(field => {
+                if (field.id === 't5') field.required = true;
+              });
+              // Remove required from recruiter fields
+              recruiterFields.querySelectorAll('input, select').forEach(field => {
+                field.required = false;
+              });
+            } else {
+              candidateFields.style.display = 'none';
+              recruiterFields.style.display = 'block';
+              // Make recruiter fields required
+              recruiterFields.querySelectorAll('input, select').forEach(field => {
+                if (field.id === 't15') field.required = true;
+              });
+              // Remove required from candidate fields
+              candidateFields.querySelectorAll('input, select').forEach(field => {
+                field.required = false;
+              });
+            }
+          }
+          
+          // Initialize with candidate role
+          document.addEventListener('DOMContentLoaded', function() {
+            toggleRoleFields('candidate');
+          });
+        </script>
+        
+        <p class="login-link">Already have an account? <a href="/Login">Login here</a></p>
+      </div>
+    </div>
+  </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+      <div>
+        <a href="/">Home</a>
+        <a href="/Login">Login</a>
+        <a href="/Signup">Signup</a>
+      </div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

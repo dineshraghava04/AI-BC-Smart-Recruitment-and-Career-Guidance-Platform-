@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/AdminDashboard">Dashboard</a>
+        <a href="/CheckUser">Approve Requests</a>
+        <a href="/Users" class="active">Manage Users</a>
+        <a href="/Analytics">Analytics </a>
+        <a href="/Logout" class="btn-outline"><i class="fa-regular fa-user"></i>Log Out</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <div class="page-header">
+          <h1 class="page-title">Manage Users</h1>
+          <div class="page-actions">
+            <a href="/AdminDashboard" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+            <div class="filter-tabs">
+              <button class="tab-btn active" onclick="showTab('candidates', this)">
+                <i class="fa-solid fa-user"></i> Candidates
+              </button>
+              <button class="tab-btn" onclick="showTab('recruiters', this)">
+                <i class="fa-solid fa-briefcase"></i> Recruiters
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {% if msg %}<p class="msg-success">{{ msg }}</p>{% endif %}
+
+        <!-- Candidates Tab -->
+        <div id="candidates-tab" class="tab-content active">
+          <div class="requests-table-container">
+            <div class="requests-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Occupation</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if candidates %}
+                    {% for c in candidates %}
+                    <tr>
+                      <td>{{ c.username }}</td>
+                      <td>{{ c.first_name }} {{ c.last_name }}</td>
+                      <td>{{ c.email }}</td>
+                      <td>{{ c.occupation or '—' }}</td>
+                      <td><span class="status-badge {{ c.status }}">{{ c.status }}</span></td>
+                      <td>
+                        <div class="action-buttons" style="flex-wrap: wrap; gap: 0.35rem;">
+                          {% if c.status == 'pending' %}
+                          <a href="/SubmitStatus?username={{ c.username }}&password={{ c.password }}" class="btn-sm btn-primary"><i class="fas fa-gavel"></i> Accept / Decline</a>
+                          {% elif c.status == 'accepted' %}
+                          <span class="status-badge submitted">Verified</span>
+                          {% else %}
+                          <span class="status-badge rejected">Declined</span>
+                          {% endif %}
+                          {% if c.username in blocked_usernames %}
+                          <a href="/admin/unblock_user/{{ c.username }}" class="btn-sm btn-outline" title="Unblock"><i class="fa-solid fa-unlock"></i> Unblock</a>
+                          {% else %}
+                          <a href="/admin/block_user/{{ c.username }}" class="btn-sm btn-outline" title="Block login"><i class="fa-solid fa-ban"></i> Block</a>
+                          {% endif %}
+                          <a href="/admin/delete_user/{{ c.username }}" class="btn-sm btn-outline" style="color: #b91c1c;" title="Remove from list" onclick="return confirm('Remove this user from the list?');"><i class="fa-solid fa-trash"></i> Delete</a>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr class="no-data-row">
+                      <td colspan="6" class="no-data">
+                        <i class="fa-solid fa-user"></i>
+                        <p>No candidates registered</p>
+                      </td>
+                    </tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recruiters Tab -->
+        <div id="recruiters-tab" class="tab-content">
+          <div class="requests-table-container">
+            <div class="requests-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Company</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if recruiters %}
+                    {% for r in recruiters %}
+                    <tr>
+                      <td>{{ r.username }}</td>
+                      <td>{{ r.email }}</td>
+                      <td>{{ r.role }}</td>
+                      <td>{{ r.company | default('—') }}</td>
+                      <td><span class="status-badge {{ r.status }}">{{ r.status }}</span></td>
+                      <td>
+                        <div class="action-buttons" style="flex-wrap: wrap; gap: 0.35rem;">
+                          {% if r.username == 'admin' %}
+                          <span class="text-muted">—</span>
+                          {% else %}
+                          {% if r.username in blocked_usernames %}
+                          <a href="/admin/unblock_user/{{ r.username }}" class="btn-sm btn-outline" title="Unblock"><i class="fa-solid fa-unlock"></i> Unblock</a>
+                          {% else %}
+                          <a href="/admin/block_user/{{ r.username }}" class="btn-sm btn-outline" title="Block login"><i class="fa-solid fa-ban"></i> Block</a>
+                          {% endif %}
+                          <a href="/admin/delete_user/{{ r.username }}" class="btn-sm btn-outline" style="color: #b91c1c;" title="Remove from list" onclick="return confirm('Remove this recruiter from the list?');"><i class="fa-solid fa-trash"></i> Delete</a>
+                          {% endif %}
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr class="no-data-row">
+                      <td colspan="6" class="no-data">
+                        <i class="fa-solid fa-briefcase"></i>
+                        <p>No recruiter accounts</p>
+                      </td>
+                    </tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+      <div>
+        
+      </div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+  <script>
+    function showTab(tabName, btn) {
+      document.querySelectorAll('.tab-content').forEach(function(tab) {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll('.tab-btn').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      var tabEl = document.getElementById(tabName + '-tab');
+      if (tabEl) tabEl.classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

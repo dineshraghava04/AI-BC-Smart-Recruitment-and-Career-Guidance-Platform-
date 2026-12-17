@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Insights · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/UserScreen">Dashboard</a>
+        <a href="/JobRecommendations">Job Recommendations</a>
+        <a href="/CareerInsights" class="active">Career Insights</a>
+        <a href="/HiringPrediction">Hiring Prediction</a>
+        <a href="/InterviewPrep">Interview Prep</a>
+        <a href="/Logout" class="btn-outline"><i class="fa-regular fa-user"></i> Logout</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <h1 class="page-title">Career Insights</h1>
+        {% if username %}<p>Hello, <strong>{{ username }}</strong></p>{% endif %}
+        <p class="job-card-meta">Skill-based course recommendations and external resources.</p>
+        {% if not has_resume %}
+        <p class="job-card-meta" style="background:#fef3c7;padding:0.5rem 0.75rem;border-radius:0.5rem;"><i class="fa-solid fa-upload"></i> Based on your profile. <a href="/ResumeUpload">Upload your resume</a> for personalized insights from your skills.</p>
+        {% endif %}
+
+        {% if skills %}
+        <section class="insights-section">
+          <h3><i class="fa-solid fa-tags"></i> Your skills {% if has_resume %}(from resume){% else %}(from profile){% endif %}</h3>
+          <div class="insights-skills-tags">
+            {% for s in skills %}
+            <span class="insights-skill-tag">{{ s }}</span>
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+
+        <section class="insights-section">
+          <h3><i class="fa-solid fa-graduation-cap"></i> Trending courses for you</h3>
+          <p class="job-card-meta" style="margin-bottom:1.25rem;">Courses matched to your skills, with key points about each area.</p>
+          {% if courses %}
+          <div class="course-cards-grid">
+            {% for c in courses %}
+            <div class="course-card">
+              <div class="course-card-header">
+                <h4 class="course-card-title">{{ c.title }}</h4>
+                {% if c.skill %}<span class="course-skill-badge">{{ c.skill }}</span>{% endif %}
+              </div>
+              {% if c.highlights %}
+              <ul class="course-highlights">
+                {% for point in c.highlights %}
+                <li><i class="fa-solid fa-check"></i> {{ point }}</li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+              <div class="course-card-footer">
+                <span class="course-meta">{{ c.source }} · {{ c.price }}</span>
+                {% if c.url %}<a href="{{ c.url }}" target="_blank" rel="noopener" class="course-link">Open course <i class="fa-solid fa-arrow-up-right-from-square"></i></a>{% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="suggestions-empty">Upload your <a href="/ResumeUpload">resume</a> to get skill-based course recommendations.</p>
+          {% endif %}
+        </section>
+
+        <section class="insights-section">
+          <h3><i class="fa-solid fa-external-link"></i> External resources</h3>
+          {% if external_resources %}
+          <div class="external-jobs-grid">
+            {% for r in external_resources %}
+            <div class="external-job-card">
+              <a href="{{ r.url }}" target="_blank" rel="noopener">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>{{ r.name }} <small>({{ r.type }})</small></span>
+              </a>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <ul class="courses-list">
+            <li><a href="https://www.linkedin.com/jobs/" target="_blank" rel="noopener">LinkedIn Jobs</a> (jobs)</li>
+            <li><a href="https://www.indeed.com" target="_blank" rel="noopener">Indeed</a> (jobs)</li>
+            <li><a href="https://www.glassdoor.com" target="_blank" rel="noopener">Glassdoor</a> (jobs)</li>
+            <li><a href="https://www.coursera.org" target="_blank" rel="noopener">Coursera</a> (learning)</li>
+            <li><a href="https://www.linkedin.com/learning/" target="_blank" rel="noopener">LinkedIn Learning</a> (learning)</li>
+          </ul>
+          {% endif %}
+        </section>
+
+        <p><a href="/UserScreen" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Dashboard</a></p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI &amp; Blockchain recruitment</div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

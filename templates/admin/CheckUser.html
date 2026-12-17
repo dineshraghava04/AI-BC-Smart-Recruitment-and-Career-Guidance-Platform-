@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pending Requests · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: #fff; border-radius: 1rem; padding: 1.5rem; min-width: 320px; max-width: 90%; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .modal-box h3 { margin-bottom: 0.5rem; color: #0c2d5c; }
+    .modal-box .modal-actions { margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .modal-box .modal-msg { margin-top: 0.75rem; padding: 0.5rem; border-radius: 0.5rem; display: none; }
+    .modal-box .modal-msg.success { display: block; background: #d1fae5; color: #065f46; }
+    .modal-box .modal-msg.error { display: block; background: #fee2e2; color: #991b1b; }
+    .action-cell .btn-sm.disabled { pointer-events: none; opacity: 0.6; }
+  </style>
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/AdminDashboard">Dashboard</a>
+        <a href="/CheckUser" class="active">Approve Requests</a>
+        <a href="/Users">Manage Users</a>
+        <a href="/Analytics">Analytics </a>
+        <a href="/Logout" class="btn-outline"><i class="fa-regular fa-user"></i>Log Out</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <div class="page-header">
+          <h1 class="page-title">Pending Verification Requests</h1>
+          <div class="page-actions">
+            <a href="/AdminDashboard" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+            <div class="filter-tabs">
+              <button class="tab-btn active" onclick="showTab('candidates', this)">
+                <i class="fa-solid fa-user"></i> Candidates
+              </button>
+              <button class="tab-btn" onclick="showTab('recruiters', this)">
+                <i class="fa-solid fa-briefcase"></i> Recruiters
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        {% if msg %}<p class="msg-success">{{ msg }}</p>{% endif %}
+        
+        <!-- Candidates Tab -->
+        <div id="candidates-tab" class="tab-content active">
+          <div class="requests-table-container">
+            <div class="table-filters" data-table-id="candidates-table">
+              <div class="filter-group">
+                <input type="text" placeholder="Search candidates..." class="search-input filter-search" aria-label="Search candidates">
+                <select class="filter-select filter-status">
+                  <option value="">All Status</option>
+                  <option value="pending">Pending</option>
+                  <option value="accepted">Verified</option>
+                  <option value="declined">Rejected</option>
+                </select>
+                <button type="button" class="btn-primary filter-apply-btn"><i class="fa-solid fa-search"></i> Search</button>
+              </div>
+            </div>
+            
+            <div class="requests-table">
+              <table id="candidates-table">
+                <thead>
+                  <tr>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Professional Title</th>
+                    <th>Experience</th>
+                    <th>Registration Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if pending_candidates %}
+                    {% for candidate in pending_candidates %}
+                    <tr class="data-row" data-status="{{ candidate.status }}" data-search="{{ (candidate.id or '')|string + ' ' + (candidate.first_name or '') + ' ' + (candidate.last_name or '') + ' ' + (candidate.email or '') + ' ' + (candidate.professional_title or '') + ' ' + (candidate.experience_level or '') }}">
+                      <td>{{ candidate.id }}</td>
+                      <td>{{ candidate.first_name }} {{ candidate.last_name }}</td>
+                      <td>{{ candidate.email }}</td>
+                      <td>{{ candidate.professional_title or 'N/A' }}</td>
+                      <td>{{ candidate.experience_level or 'N/A' }}</td>
+                      <td>{{ candidate.created_at or '—' }}</td>
+                      <td><span class="status-badge {{ candidate.status }}">{{ candidate.status.title() }}</span></td>
+                      <td class="action-cell">
+                        <div class="action-buttons verify-actions">
+                          <button type="button" class="btn-sm btn-primary verify-btn" data-username="{{ candidate.username }}" data-password="{{ candidate.password }}" data-name="{{ candidate.first_name }} {{ candidate.last_name }}">Accept / Decline</button>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr class="no-data-row no-data-row-static">
+                      <td colspan="8" class="no-data">
+                        <i class="fa-solid fa-user-check"></i>
+                        <p>No pending candidate requests. Ensure the blockchain node is running and the contract address is correct.</p>
+                      </td>
+                    </tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recruiters Tab -->
+        <div id="recruiters-tab" class="tab-content">
+          <div class="requests-table-container">
+            <div class="table-filters" data-table-id="recruiters-table">
+              <div class="filter-group">
+                <input type="text" placeholder="Search recruiters..." class="search-input filter-search" aria-label="Search recruiters">
+                <select class="filter-select filter-status">
+                  <option value="">All Status</option>
+                  <option value="pending">Pending</option>
+                  <option value="accepted">Verified</option>
+                  <option value="declined">Rejected</option>
+                </select>
+                <button type="button" class="btn-primary filter-apply-btn"><i class="fa-solid fa-search"></i> Search</button>
+              </div>
+            </div>
+            
+            <div class="requests-table">
+              <table id="recruiters-table">
+                <thead>
+                  <tr>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Company</th>
+                    <th>Registration Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if pending_recruiters %}
+                    {% for recruiter in pending_recruiters %}
+                    <tr class="data-row" data-status="{{ recruiter.status }}" data-search="{{ (recruiter.id or '')|string + ' ' + (recruiter.first_name or '') + ' ' + (recruiter.last_name or '') + ' ' + (recruiter.email or '') + ' ' + (recruiter.company_name or '') }}">
+                      <td>{{ recruiter.id }}</td>
+                      <td>{{ recruiter.first_name }} {{ recruiter.last_name }}</td>
+                      <td>{{ recruiter.email }}</td>
+                      <td>{{ recruiter.company_name or 'N/A' }}</td>
+                      <td>{{ recruiter.created_at or '—' }}</td>
+                      <td><span class="status-badge {{ recruiter.status }}">{{ recruiter.status.title() }}</span></td>
+                      <td class="action-cell">
+                        <div class="action-buttons verify-actions">
+                          <button type="button" class="btn-sm btn-primary verify-btn" data-username="{{ recruiter.username }}" data-password="{{ recruiter.password }}" data-name="{{ recruiter.first_name }} {{ recruiter.last_name }}">Accept / Decline</button>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr class="no-data-row no-data-row-static">
+                      <td colspan="7" class="no-data">
+                        <i class="fa-solid fa-briefcase"></i>
+                        <p>No pending recruiter requests</p>
+                      </td>
+                    </tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Accept / Decline modal -->
+    <div id="verifyModal" class="modal-overlay">
+      <div class="modal-box">
+        <h3>Verify user</h3>
+        <p id="verifyModalName"></p>
+        <input type="hidden" id="verifyModalUsername">
+        <input type="hidden" id="verifyModalPassword">
+        <div id="verifyModalMsg" class="modal-msg"></div>
+        <div class="modal-actions" id="verifyModalButtons">
+          <button type="button" class="btn-primary" id="verifyAcceptBtn">Accept</button>
+          <button type="button" class="btn-outline" id="verifyDeclineBtn">Decline</button>
+          <button type="button" class="btn-outline" id="verifyCloseBtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+      <div>
+        
+      </div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

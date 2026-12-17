@@ -1,0 +1,203 @@
+================================================================================
+        AI & BLOCKCHAIN SMART RECRUITMENT & CAREER GUIDANCE SYSTEM – FLOW
+================================================================================
+
+--------------------------------------------------------------------------------
+1. SYSTEM INITIALIZATION
+--------------------------------------------------------------------------------
+  - Start Flask Application
+  - Load Environment Configuration
+      * SECRET_KEY
+      * JWT settings
+      * API keys (AI, Job APIs)
+      * Blockchain network config
+  - Initialize Core Services
+      * User & Role Management
+      * Resume Processing Engine
+      * Job Recommendation Engine
+      * Interview Assistant Module
+      * Blockchain Certificate Manager
+  - Initialize data persistence (blockchain)
+  - Connect to Blockchain Network
+
+
+--------------------------------------------------------------------------------
+2. CORE MODELS
+--------------------------------------------------------------------------------
+  - User
+      * email (unique)
+      * password_hash
+      * role (CANDIDATE / RECRUITER / ADMIN)
+      * created_at, last_login_at
+
+  - CandidateProfile (One-to-One with User)
+      * name
+      * skills
+      * education
+      * experience
+      * resume_path
+      * ats_score
+      * hiring_probability
+
+  - RecruiterProfile (One-to-One with User)
+      * company_name
+      * recruiter_name
+      * industry
+
+  - Certificate
+      * candidate
+      * certificate_name
+      * file_hash
+      * blockchain_tx_id
+      * verification_status
+
+  - Job
+      * recruiter
+      * role
+      * required_skills
+      * experience_required
+      * location
+
+  - InterviewResult
+      * candidate
+      * score
+      * feedback
+      * skill name
+      * created_at
+
+--------------------------------------------------------------------------------
+3. USER AUTHENTICATION & AUTHORIZATION
+--------------------------------------------------------------------------------
+  - Registration
+      * Candidate or Recruiter registers
+      * User record created
+  - Login
+      * Credentials verified against blockchain (verification status)
+      * Role checked: recruiter cannot use candidate login and vice versa (error shown)
+      * JWT token generated and stored in httpOnly cookie
+      * Admin login; admin-only routes require valid admin JWT
+  - Blocked or deleted users cannot log in
+  - Role-based access enforced at API level
+
+--------------------------------------------------------------------------------
+4. ROLE-BASED ACCESS LOGIC
+--------------------------------------------------------------------------------
+  - Candidate
+      * Upload resume and certificates
+      * View verification status
+      * Get job recommendations (based on logged-in candidate and uploaded resume)
+      * Career insights (skill-based courses and external resources)
+      * Practice AI interviews (skill-based MCQ tests)
+      * After test, review wrong answers with correct answers shown
+      * View hiring prediction
+      * Apply for jobs
+      * View uploaded certificates (open certificate file)
+
+  - Recruiter
+      * Post job openings
+      * View verified candidates
+      * View job applications
+      * Accept or reject applications
+      * View candidate resume
+      * Filter and shortlist candidates
+
+  - Admin
+      * Approve or decline registration requests (verification)
+      * View and manage users (candidates and recruiters)
+      * Block or unblock users
+      * Remove users from list
+      * View analytics
+      * Approve all pending requests at once
+      * Monitor users and activity
+      * View blockchain verification logs
+      * Admin routes protected by JWT
+
+--------------------------------------------------------------------------------
+5. RESUME PROCESSING & ENHANCEMENT
+--------------------------------------------------------------------------------
+  - Resume Upload
+      * PDF/DOC accepted
+  - AI Resume Parsing
+      * Skills extraction
+      * Education & experience extraction
+  - Extracted resume data stored on blockchain
+  - Resume Enhancement
+      * Grammar improvement
+      * ATS optimization
+  - ATS score calculated and stored
+
+--------------------------------------------------------------------------------
+6. BLOCKCHAIN CERTIFICATE VERIFICATION
+--------------------------------------------------------------------------------
+  - Certificate Upload
+  - Generate certificate hash
+  - Certificate file stored on disk; hash and metadata on blockchain
+  - Store hash on blockchain
+  - Verification status updated
+      * Stored / Verified
+  - View certificate (open stored file)
+
+--------------------------------------------------------------------------------
+7. AI JOB MATCHING & SKILL GAP ANALYSIS
+--------------------------------------------------------------------------------
+  - Inputs
+      * Candidate skills & experience
+      * Job requirements
+  - Skill Gap Analysis
+      * Missing skills identified
+  - Job Matching Engine
+      * Candidate-job similarity score
+  - Output
+      * Ranked job recommendations
+      * Learning suggestions for gaps
+
+--------------------------------------------------------------------------------
+8. HIRING SUCCESS PREDICTION
+--------------------------------------------------------------------------------
+  - ML Model Inputs
+      * Skills
+      * Experience
+      * Resume quality
+      * Job requirements
+  - Output
+      * Hiring probability percentage
+      * Improvement suggestions
+
+--------------------------------------------------------------------------------
+9. AI INTERVIEW PREPARATION
+--------------------------------------------------------------------------------
+  - Skill-based MCQ tests per skill
+  - Generate interview questions
+  - Performance evaluation; score and skill name stored on blockchain
+  - After test, correct answers shown for wrong submissions
+  - Mock interview (separate flow); feedback stored on blockchain
+  - Feedback stored in InterviewResult
+
+--------------------------------------------------------------------------------
+10. DATA STORAGE & SYSTEM DESIGN
+--------------------------------------------------------------------------------
+  - Blockchain
+      * User registrations and verification status
+      * Jobs
+      * Resume payloads (account contract)
+      * Interview results and certificate hashes
+      * Immutable and tamper-proof
+  - Backend-first architecture
+  - Ready for web or mobile frontend
+
+--------------------------------------------------------------------------------
+11. SYSTEM END
+--------------------------------------------------------------------------------
+  - User Logout
+  - JWT cookie cleared
+  - Session files removed
+  - Session termination
+
+================================================================================
+                                  NOTE
+================================================================================
+  Flask-based backend with role-based access control. AI handles resume parsing,
+  job matching, prediction, and interview preparation. Blockchain ensures secure
+  and tamper-proof certificate verification.
+
+================================================================================

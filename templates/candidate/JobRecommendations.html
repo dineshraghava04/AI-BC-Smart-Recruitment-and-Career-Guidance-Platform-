@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Recommendations · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/UserScreen">Dashboard</a>
+        <a href="/JobRecommendations" class="active">Job Recommendations</a>
+        <a href="/CareerInsights">Career Insights</a>
+        <a href="/HiringPrediction">Hiring Prediction</a>
+        <a href="/InterviewPrep">Interview Prep</a>
+        <a href="/Logout" class="btn-outline"><i class="fa-regular fa-user"></i> Logout</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <h1 class="page-title">Job Recommendations</h1>
+        {% if username %}<p>Hello, <strong>{{ username }}</strong></p>{% endif %}
+        {% if msg %}<p class="msg-success">{{ msg }}</p>{% endif %}
+        {% if extracted and extracted.skills %}
+        <p class="job-card-meta">
+          <i class="fa-solid fa-file-lines"></i>
+          Matched using your uploaded resume skills:
+          <strong>{{ extracted.skills | join(', ') }}</strong>
+        </p>
+        {% elif not extracted %}
+        <p class="job-card-meta notice-upload">
+          <i class="fa-solid fa-upload"></i>
+          Upload your resume for personalized job matching.
+          <a href="/ResumeUpload">Upload resume</a>
+        </p>
+        {% endif %}
+
+        <h2 class="jobs-section-title"><i class="fa-solid fa-briefcase"></i> Recruiter jobs (best match first)</h2>
+        {% if jobs %}
+        <div class="job-cards-grid">
+          {% for m in jobs %}
+          <div class="job-card">
+            <div class="job-card-header">
+              <h3 class="job-card-title">{{ m.job.role }}</h3>
+              {% set pct = (m.score * 100) | int %}
+              <span class="match-badge {% if pct >= 70 %}high{% elif pct >= 40 %}mid{% else %}low{% endif %}">{{ pct }}% match</span>
+            </div>
+            <p class="job-card-meta"><i class="fa-solid fa-building"></i> {{ m.job.recruiter }}</p>
+            <p class="job-card-meta"><i class="fa-solid fa-code"></i> {{ m.job.skills or '—' }}</p>
+            <p class="job-card-meta"><i class="fa-solid fa-clock"></i> {{ m.job.experience or '—' }}</p>
+            <p class="job-card-meta"><i class="fa-solid fa-location-dot"></i> {{ m.job.location or '—' }}</p>
+            <div class="job-card-actions">
+              {% if m.application_status == 'accepted' %}
+              <span class="application-status accepted"><i class="fa-solid fa-check-circle"></i> Accepted</span>
+              {% elif m.application_status == 'rejected' %}
+              <span class="application-status rejected"><i class="fa-solid fa-times-circle"></i> Rejected</span>
+              {% elif m.application_status == 'applied' %}
+              <span class="application-status applied"><i class="fa-solid fa-paper-plane"></i> Applied</span>
+              {% else %}
+              <form class="apply-job-form" action="/ApplyJob" method="post" style="display:inline;" data-has-resume="{{ 'true' if has_resume else 'false' }}">
+                <input type="hidden" name="recruiter" value="{{ m.job.recruiter }}">
+                <input type="hidden" name="role" value="{{ m.job.role }}">
+                <input type="hidden" name="skills" value="{{ m.job.skills or '' }}">
+                <input type="hidden" name="experience" value="{{ m.job.experience or '' }}">
+                <input type="hidden" name="location" value="{{ m.job.location or '' }}">
+                <button type="submit" class="btn-apply primary"><i class="fa-solid fa-paper-plane"></i> Apply (resume sent to recruiter)</button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p>No jobs posted yet. <a href="/ResumeUpload">Upload your resume</a> to get matched when jobs are added.</p>
+        {% endif %}
+
+        {% if external_resources %}
+        <section class="external-jobs-section">
+          <h2 class="jobs-section-title"><i class="fa-solid fa-external-link"></i> External job search &amp; learning</h2>
+          <p class="job-card-meta" style="margin-bottom:1rem;">Search by your skills on these platforms.</p>
+          <div class="external-jobs-grid">
+            {% for r in external_resources %}
+            <div class="external-job-card">
+              <a href="{{ r.url }}" target="_blank" rel="noopener">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>{{ r.name }}</span>
+              </a>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+
+        <p style="margin-top:1.5rem;"><a href="/UserScreen" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Dashboard</a></p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+    </footer>
+  </div>
+
+  <div id="upload-resume-modal" class="upload-resume-overlay" aria-hidden="true" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:9999; align-items:center; justify-content:center;">
+    <div class="upload-resume-modal" style="background:#fff; padding:1.5rem 2rem; border-radius:12px; box-shadow:0 20px 40px rgba(0,0,0,0.15); text-align:center; max-width:400px;">
+      <p><i class="fa-solid fa-file-circle-exclamation" style="font-size:2rem; color:#1b5ab0;"></i></p>
+      <p><strong>Upload your resume first</strong></p>
+      <p>Your resume is sent to the recruiter when you apply. Please upload your resume, then try again.</p>
+      <a href="/ResumeUpload" class="btn-apply primary" style="text-decoration:none; margin-top:0.5rem;">Upload resume</a>
+      <button type="button" class="btn-outline" style="margin-top:0.5rem; margin-left:0.5rem;" id="upload-resume-modal-close">Close</button>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    var overlay = document.getElementById('upload-resume-modal');
+    var closeBtn = document.getElementById('upload-resume-modal-close');
+    document.querySelectorAll('.apply-job-form').forEach(function(form) {
+      form.addEventListener('submit', function(e) {
+        if (form.dataset.hasResume === 'false') {
+          e.preventDefault();
+          overlay.style.display = 'flex';
+          overlay.setAttribute('aria-hidden', 'false');
+        }
+      });
+    });
+    function closeModal() {
+      overlay.style.display = 'none';
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) closeModal(); });
+  })();
+  </script>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

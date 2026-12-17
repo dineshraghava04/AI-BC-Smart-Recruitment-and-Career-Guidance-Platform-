@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify User · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/AdminDashboard">Dashboard</a>
+        <a href="/CheckUser" class="active">Approve Requests</a>
+        <a href="/Users">Manage Users</a>
+        <a href="/Analytics">Analytics</a>
+        <a href="/Logout" class="btn-outline"><i class="fa-regular fa-user"></i> Log Out</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <h1 class="page-title">Verify user</h1>
+        {% if success and data %}
+          <p class="msg-success">{{ data }}</p>
+          <a href="/CheckUser" class="btn-primary">Back to Approve Requests</a>
+        {% else %}
+          {% if msg %}<p class="msg-success">{{ msg }}</p>{% endif %}
+          <p>User: <strong>{{ username or '—' }}</strong></p>
+          <form action="/SubmitStatus" method="post" class="form-panel" style="max-width: 480px; margin-top: 1rem;">
+            <input type="hidden" name="username" value="{{ username or '' }}">
+            <input type="hidden" name="password" value="{{ password or '' }}">
+            <div class="form-group">
+              <label>Decision</label>
+              <select name="t1" required>
+                <option value="">Choose...</option>
+                <option value="accepted">Accept</option>
+                <option value="declined">Decline</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+              <a href="/CheckUser" class="btn-outline">Cancel</a>
+            </div>
+          </form>
+        {% endif %}
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+      <div>
+        <a href="/">Home</a>
+        <a href="/CheckUser">Approve Requests</a>
+        <a href="/AdminDashboard">Dashboard</a>
+      </div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

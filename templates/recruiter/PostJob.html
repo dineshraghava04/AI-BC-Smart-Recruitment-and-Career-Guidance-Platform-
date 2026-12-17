@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post Job · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/RecruiterScreen">Dashboard</a>
+        <a href="/PostJob">Post Job</a>
+        <a href="/JobApplications">Applications</a>
+        <a href="/VerifiedCandidates">Verified</a>
+        <a href="/Logout" class="btn-outline"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <h1 class="page-title">Post a Job</h1>
+        {% if msg %}<p class="msg-success">{{ msg }}</p>{% endif %}
+        <div class="form-panel">
+          <form action="/PostJob" method="post">
+            <div class="form-group">
+              <label for="t1">Role / Title</label>
+              <input type="text" id="t1" name="t1" required placeholder="e.g. Senior Developer">
+            </div>
+            <div class="form-group">
+              <label for="t2">Required skills</label>
+              <input type="text" id="t2" name="t2" placeholder="e.g. Python, SQL, AWS">
+            </div>
+            <div class="form-group">
+              <label for="t3">Experience required</label>
+              <input type="text" id="t3" name="t3" placeholder="e.g. 3+ years">
+            </div>
+            <div class="form-group">
+              <label for="t4">Location</label>
+              <input type="text" id="t4" name="t4" placeholder="e.g. Remote / NYC">
+            </div>
+            <input type="hidden" name="t5" value="{{ recruiter_id or 'admin' }}">
+            <div class="form-actions">
+              <button type="submit" class="btn-primary"><i class="fa-solid fa-paper-plane"></i> Post job</button>
+            </div>
+          </form>
+        </div>
+        <p><a href="/RecruiterScreen" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Dashboard</a></p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+      <div>
+        
+      </div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hiring Prediction · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/UserScreen">Dashboard</a>
+        <a href="/JobRecommendations">Job Recommendations</a>
+        <a href="/CareerInsights">Career Insights</a>
+        <a href="/HiringPrediction" class="active">Hiring Prediction</a>
+        <a href="/InterviewPrep">Interview Prep</a>
+        <a href="/Logout" class="btn-outline"><i class="fa-regular fa-user"></i> Logout</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <h1 class="page-title">Hiring Success Prediction</h1>
+        {% if username %}<p>Candidate: <strong>{{ username }}</strong></p>{% endif %}
+
+        <div class="prediction-hero">
+          <p class="prediction-role"><i class="fa-solid fa-briefcase"></i> <strong>Target role (from registration):</strong> {{ target_role }}</p>
+          <p class="job-card-meta">Prediction is based on your resume match to this role.</p>
+          <div class="prediction-score-wrap">
+            <div class="prediction-score-circle">{{ probability }}%</div>
+            <div>
+              <p style="font-weight:600; color:#1e293b; margin-bottom:0.25rem;">Hiring probability</p>
+              <p style="font-size:0.9rem; color:#64748b;">How well your resume aligns with the selected role</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="insights-section">
+          <h3><i class="fa-solid fa-lightbulb"></i> Recommended: build these skills</h3>
+          <p class="job-card-meta" style="margin-bottom:1.25rem;">Arranged by priority for your target role. Each skill includes curated learning resources.</p>
+          {% if suggestion_items %}
+          <div class="skill-cards-grid">
+            {% for item in suggestion_items %}
+            <div class="skill-card">
+              <div class="skill-card-header">
+                <span class="skill-card-icon"><i class="fa-solid fa-star"></i></span>
+                <h4 class="skill-card-title">{{ item.skill }}</h4>
+              </div>
+              {% if item.resources %}
+              <ul class="skill-resources-list">
+                {% for r in item.resources %}
+                <li>
+                  <a href="{{ r.url }}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> {{ r.name }}</a>
+                  <span class="skill-resource-type">{{ r.type }}</span>
+                </li>
+                {% endfor %}
+              </ul>
+              {% else %}
+              <p class="skill-resources-fallback"><a href="https://www.linkedin.com/learning/" target="_blank" rel="noopener">LinkedIn Learning</a> · <a href="https://www.coursera.org" target="_blank" rel="noopener">Coursera</a></p>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="suggestions-empty">Complete your profile and <a href="/ResumeUpload">upload your resume</a> for AI-powered hiring probability and skill recommendations.</p>
+          {% endif %}
+        </div>
+
+        <p><a href="/UserScreen" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Dashboard</a></p>
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

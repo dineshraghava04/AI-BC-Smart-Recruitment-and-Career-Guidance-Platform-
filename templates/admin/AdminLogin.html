@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/Login">Login</a>
+        <a href="/Signup">Signup</a>
+        <a href="/AdminLogin" class="btn-outline active"><i class="fa-regular fa-user"></i>Admin Access</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="signup-container">
+        <div class="signup-left">
+          <div class="signup-content" style="display:block;">
+            <h2>System Administration</h2>
+            <p>Secure access for platform management, candidate verification, and system analytics.</p>
+            <div class="feature-list">
+              <div class="feature-item">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div>
+                  <h4>Secure Access</h4>
+                  <p>Encrypted administrative portal for system control.</p>
+                </div>
+              </div>
+              <div class="feature-item">
+                <i class="fa-solid fa-users-gear"></i>
+                <div>
+                  <h4>User Management</h4>
+                  <p>Verify candidate credentials and manage access.</p>
+                </div>
+              </div>
+              <div class="feature-item">
+                <i class="fa-solid fa-chart-pie"></i>
+                <div>
+                  <h4>Platform Analytics</h4>
+                  <p>Monitor recruitment stats and blockchain activity.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="signup-right">
+          <div class="form-panel">
+            <h1 class="page-title">Admin Login</h1>
+            {% if msg %}<p class="msg-error">{{ msg }}</p>{% endif %}
+            <form action="/AdminLoginAction" method="post" class="login-form">
+              <div class="form-group">
+                <label for="t1">Username</label>
+                <input type="text" id="t1" name="t1" required placeholder="Enter admin username">
+              </div>
+              <div class="form-group">
+                <label for="t2">Password</label>
+                <input type="password" id="t2" name="t2" required placeholder="Enter admin password">
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn-primary"><i class="fa-solid fa-lock"></i> Login to Dashboard</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+      <div>
+        <a href="/">Home</a>
+        <a href="/Login">Login</a>
+        <a href="/Signup">Signup</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

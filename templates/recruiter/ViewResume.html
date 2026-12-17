@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Resume · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/RecruiterScreen">Dashboard</a>
+        <a href="/JobApplications">Applications</a>
+        <a href="/Logout" class="btn-outline"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </div>
+    </nav>
+    <main class="main-content">
+      <div class="page-content">
+        <h1 class="page-title"><i class="fa-solid fa-file-lines"></i> Resume — {{ candidate_username }}</h1>
+        <p><a href="/JobApplications" class="btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Applications</a></p>
+        {% if resume %}
+        <div class="insights-section resume-view-section">
+          {% if resume.name %}<p><strong>Name:</strong> {{ resume.name }}</p>{% endif %}
+          {% if resume.email %}<p><strong>Email:</strong> {{ resume.email }}</p>{% endif %}
+          {% if resume.phone %}<p><strong>Phone:</strong> {{ resume.phone }}</p>{% endif %}
+          {% if resume.summary %}<p><strong>Summary:</strong> {{ resume.summary }}</p>{% endif %}
+          {% if resume.skills %}<p><strong>Skills:</strong> {{ resume.skills | join(', ') }}</p>{% endif %}
+          {% if resume.education %}<p><strong>Education:</strong> {{ resume.education | join('; ') }}</p>{% endif %}
+          {% if resume.experience %}<p><strong>Experience:</strong></p><ul>{% for e in resume.experience %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          {% if resume.certifications %}<p><strong>Certifications:</strong> {{ resume.certifications | join('; ') }}</p>{% endif %}
+          {% if resume.languages %}<p><strong>Languages:</strong> {{ resume.languages | join('; ') }}</p>{% endif %}
+        </div>
+        {% else %}
+        <p class="empty-msg">No resume on file for this candidate. They may not have uploaded one yet.</p>
+        {% endif %}
+      </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

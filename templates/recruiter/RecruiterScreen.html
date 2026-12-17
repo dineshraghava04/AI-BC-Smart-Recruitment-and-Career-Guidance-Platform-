@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruiter Dashboard · neXus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="tech-grid-bg">
+  <div class="container">
+    <nav class="navbar">
+      <a href="/" class="logo">ne<span>Xus</span> <i class="fa-solid fa-brain" style="background:linear-gradient(135deg,#0c2d5c,#1b5ab0); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i></a>
+      <div class="nav-links">
+        <a href="/RecruiterScreen">Dashboard</a>
+        <a href="/PostJob">Post Job</a>
+        <a href="/JobApplications">Applications</a>
+        <a href="/VerifiedCandidates">Verified</a>
+        <a href="/Logout" class="btn-outline"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </div>
+    </nav>
+    <main class="main-content">
+  <div class="page-content">
+    <h1 class="page-title">Recruiter Dashboard</h1>
+    {% if data %}<p class="msg-success">{{ data }}</p>{% endif %}
+    {% if analytics %}
+    <div class="card-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="dash-card">
+        <h3><i class="fa-solid fa-users"></i> Total candidates</h3>
+        <p>{{ analytics.total_candidates }}</p>
+      </div>
+      <div class="dash-card">
+        <h3><i class="fa-solid fa-file-signature"></i> Applications for your jobs</h3>
+        <p>{{ analytics.my_applications_count }}</p>
+      </div>
+      <div class="dash-card">
+        <h3><i class="fa-solid fa-briefcase"></i> Your jobs posted</h3>
+        <p>{{ analytics.my_jobs_posted }}</p>
+      </div>
+    </div>
+    {% endif %}
+    <div class="card-grid">
+      <div class="dash-card">
+        <h3><i class="fa-solid fa-file-signature"></i> Job applications</h3>
+        <p>Review matched candidate applications for your posted jobs.</p>
+        <a href="/JobApplications">View applications →</a>
+      </div>
+      <div class="dash-card">
+        <h3><i class="fa-solid fa-user-check"></i> Verified candidates</h3>
+        <p>View list of verified candidates.</p>
+        <a href="/VerifiedCandidates">View verified →</a>
+      </div>
+      <div class="dash-card">
+        <h3><i class="fa-solid fa-briefcase"></i> Post job</h3>
+        <p>Create a new job opening.</p>
+        <a href="/PostJob">Post job →</a>
+      </div>
+    </div>
+    <p style="margin-top:2rem;"><a href="/Logout" class="btn-outline"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></p>
+  </div>
+    </main>
+    <footer class="footer">
+      <div>© 2026 neXus — AI & Blockchain recruitment</div>
+    </footer>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>
